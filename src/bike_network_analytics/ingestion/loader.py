@@ -1,12 +1,14 @@
 """Raw and processed data loaders. Never hardcode data paths outside this module."""
 
+import os
 from pathlib import Path
 
 import pandas as pd
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 RAW_DIR = REPO_ROOT / "data" / "raw"
-PROCESSED_DIR = REPO_ROOT / "data" / "processed"
+# Overridable because AWS Lambda's filesystem is read-only apart from /tmp
+PROCESSED_DIR = Path(os.environ.get("PROCESSED_DIR", REPO_ROOT / "data" / "processed"))
 
 
 def load_raw_daily_hires() -> pd.DataFrame:

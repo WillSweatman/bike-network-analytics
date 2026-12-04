@@ -1,4 +1,5 @@
 import datetime as dt
+import os
 from pathlib import Path
 
 import pandas as pd
@@ -36,6 +37,8 @@ def health() -> HealthResponse:
         status="ok",
         min_date=_test_start_date.date(),
         max_date=_test_end_date.date(),
+        version=os.environ.get("APP_VERSION", "dev"),
+        commit=os.environ.get("GIT_SHA", "unknown")[:7],
     )
 
 

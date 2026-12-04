@@ -11,6 +11,8 @@ def test_health() -> None:
     body = response.json()
     assert body["status"] == "ok"
     assert body["min_date"] < body["max_date"]
+    assert body["version"]
+    assert body["commit"]
 
 
 def test_forecast_default_date() -> None:

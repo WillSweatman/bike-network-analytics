@@ -9,6 +9,8 @@ async function loadDateRange() {
     dateInput.min = health.min_date;
     dateInput.max = health.max_date;
     dateInput.value = health.max_date;
+    document.getElementById("build-info").textContent =
+        `Release: ${health.version} · commit ${health.commit}`;
 }
 
 function showError(message) {

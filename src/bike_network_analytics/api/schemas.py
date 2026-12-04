@@ -7,6 +7,8 @@ class HealthResponse(BaseModel):
     status: str
     min_date: dt.date
     max_date: dt.date
+    version: str
+    commit: str
 
 
 class ForecastResponse(BaseModel):

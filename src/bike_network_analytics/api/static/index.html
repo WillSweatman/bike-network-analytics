@@ -3,38 +3,46 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Bike Network Analytics — Forecast</title>
+    <title>London cycle hire demand</title>
     <link rel="stylesheet" href="style.css" />
 </head>
 <body>
     <main>
-        <h1>London Cycle Hire Demand Forecast</h1>
-        <p class="subtitle">
-            Region A only for now — dates from v0.2's held-out test period only (not the training
-            range, and not beyond known demand).
-        </p>
+        <header>
+            <h1>London cycle hire demand</h1>
+            <p class="subtitle">
+                What the model predicted for a day, next to what actually happened. Only days from
+                the model's test period can be chosen. Region A only.
+            </p>
+        </header>
 
-        <form id="forecast-form">
-            <label for="date">Date</label>
-            <input type="date" id="date" name="date" required />
-            <button type="submit">Get forecast</button>
-        </form>
+        <div class="date-picker">
+            <label for="date">Day</label>
+            <div class="date-row">
+                <button type="button" id="prev-day" class="step" aria-label="Previous day">‹</button>
+                <input type="date" id="date" name="date" required />
+                <button type="button" id="next-day" class="step" aria-label="Next day">›</button>
+            </div>
+        </div>
 
-        <p id="error" class="error" hidden></p>
+        <p id="error" class="error" role="alert" hidden></p>
 
-        <section id="result" hidden>
-            <p class="predicted-hires"><span id="predicted-hires"></span> predicted hires</p>
-            <p class="actual-hires"><span id="actual-hires"></span> actual hires</p>
-            <dl>
-                <dt>Temperature</dt>
-                <dd id="temperature"></dd>
-                <dt>Precipitation</dt>
-                <dd id="precipitation"></dd>
-                <dt>Conditions</dt>
-                <dd id="weather-condition"></dd>
-                <dt>Bank holiday</dt>
-                <dd id="is-bank-holiday"></dd>
-            </dl>
+        <section id="result" aria-live="polite" hidden>
+            <p class="result-date" id="result-date"></p>
+            <p class="predicted">
+                <span id="predicted-hires" class="big"></span>
+                <span class="unit">predicted hires</span>
+            </p>
+            <p class="comparison">
+                <span><strong id="actual-hires"></strong> actual</span>
+                <span id="error-delta" class="delta"></span>
+            </p>
+            <ul class="facts">
+                <li><span class="label">Temperature</span><span id="temperature"></span></li>
+                <li><span class="label">Rainfall</span><span id="precipitation"></span></li>
+                <li><span class="label">Conditions</span><span id="weather-condition"></span></li>
+                <li><span class="label">Bank holiday</span><span id="is-bank-holiday"></span></li>
+            </ul>
         </section>
     </main>
     <footer id="build-info" class="build-info">Build: loading…</footer>

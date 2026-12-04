@@ -83,14 +83,16 @@ terminal.
 ## Docker and deployment
 
 The `Dockerfile` packages the same app for AWS. Publishing a GitHub release
-with a version tag (for example `v0.3.1`) builds the image, pushes it to ECR
-and redeploys the ECS service. The page footer shows the release and commit
-it was built from. Access is restricted to one IP address by a security
-group, so the deployment is not public.
+with a version tag (for example `v0.3.2`) builds the image, pushes it to ECR
+and redeploys the ECS service. The tag must match the `version` in
+`pyproject.toml`, so bump that (and run `uv lock`) before releasing. The page
+footer shows the release and commit it was built from. Access is restricted to
+one IP address by a security group, so the deployment is not public, and the
+address changes with each deploy.
 
 - `docs/aws_lambda_deployment.md` - manual AWS setup and the account guard
 - `docs/github_actions_deployment.md` - automated deploys, the one-off IAM
-  setup and how to roll back
+  setup, finding the service address and how to roll back
 
 ## Running the tests
 

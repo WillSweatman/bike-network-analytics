@@ -64,10 +64,15 @@ repository **secrets** (not variables):
 
 ## Deploying
 
-Create a release in GitHub with a new version tag such as `v0.3.1` and publish
-it. Each deployment needs a tag that has not been used before. The page footer
-shows the tag and the commit it was built from, and the image in ECR is tagged
-with the commit SHA, so every deployment is traceable.
+Before releasing, set `version` in `pyproject.toml` to the number you are about
+to tag (without the `v`), run `uv lock` so `uv.lock` agrees, and merge that
+change. The workflow stops before building if the release tag is not `v`
+followed by the `pyproject.toml` version, so a forgotten bump fails fast.
+
+Then create a release in GitHub with a new version tag such as `v0.3.2` and
+publish it. Each deployment needs a tag that has not been used before. The page
+footer shows the tag and the commit it was built from, and the image in ECR is
+tagged with the commit SHA, so every deployment is traceable.
 
 ## Finding the service address
 

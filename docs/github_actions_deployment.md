@@ -69,6 +69,29 @@ it. Each deployment needs a tag that has not been used before. The page footer
 shows the tag and the commit it was built from, and the image in ECR is tagged
 with the commit SHA, so every deployment is traceable.
 
+## Finding the service address
+
+Every deployment starts a new Fargate task, and each task gets a new public IP,
+so the address changes after each release. The security group allows only your
+own IP, so check that has not changed either. Run the guard block from
+`aws_lambda_deployment.md` first.
+
+```powershell
+$task = aws ecs list-tasks --cluster bike-network-cluster `
+  --service-name bike-network-task-service-a45g4j1p `
+  --desired-status RUNNING --query "taskArns[0]" --output text
+$query = "tasks[0].attachments[0].details[?name=='networkInterfaceId']"
+$eni = aws ecs describe-tasks --cluster bike-network-cluster --tasks $task `
+  --query "$query.value | [0]" --output text
+aws ec2 describe-network-interfaces --network-interface-ids $eni `
+  --query "NetworkInterfaces[0].Association.PublicIp" --output text
+```
+
+Then open `http://<that ip>:8000`. A fixed address would need a load balancer or
+a DNS record kept up to date, which is extra cost and setup, so it is left out
+for now. The workflow deliberately does not print the IP, because the logs of a
+public repository are public.
+
 ## Rolling back
 
 Every deployment registers a new task definition revision, and the service

@@ -1,8 +1,16 @@
 name: Deploy to AWS
 
 on:
+  # A release published by hand
   release:
     types: [published]
+  # Called by the release workflow, which cannot trigger the event above itself
+  workflow_call:
+    inputs:
+      tag:
+        description: Release tag to build and deploy, for example v0.4.0
+        required: true
+        type: string
 
 # Serialise deployments so two releases cannot race on the same service
 concurrency:
@@ -21,17 +29,20 @@ env:
 
 jobs:
   deploy:
-    # Any version tag (v0.3.2 and so on) deploys; other releases are ignored
-    if: startsWith(github.event.release.tag_name, 'v')
+    # Any version tag (v0.4.0 and so on) deploys; other releases are ignored
+    if: startsWith(inputs.tag || github.event.release.tag_name, 'v')
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      RELEASE_TAG: ${{ inputs.tag || github.event.release.tag_name }}
     steps:
+      # Built from the release tag itself, not from whatever main has moved on to
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_TAG }}
 
       # Fails before any AWS calls if the release was tagged without bumping the version
       - name: Check the release tag matches pyproject.toml
-        env:
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
           VERSION=$(python3 -c "import tomllib; print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")
           if [ "v$VERSION" != "$RELEASE_TAG" ]; then
@@ -59,12 +70,13 @@ jobs:
         id: image
         env:
           REGISTRY: ${{ steps.ecr.outputs.registry }}
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
-          IMAGE="$REGISTRY/$ECR_REPOSITORY:${GITHUB_SHA}"
+          # The commit the tag points at; GITHUB_SHA would be the caller's when called
+          GIT_SHA=$(git rev-parse HEAD)
+          IMAGE="$REGISTRY/$ECR_REPOSITORY:${GIT_SHA}"
           docker build --platform linux/amd64 --provenance=false \
             --build-arg APP_VERSION="$RELEASE_TAG" \
-            --build-arg GIT_SHA="$GITHUB_SHA" \
+            --build-arg GIT_SHA="$GIT_SHA" \
             -t "$IMAGE" -t "$REGISTRY/$ECR_REPOSITORY:$RELEASE_TAG" .
           docker push "$IMAGE"
           docker push "$REGISTRY/$ECR_REPOSITORY:$RELEASE_TAG"

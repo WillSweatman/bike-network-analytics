@@ -1,65 +1,196 @@
+:root {
+    --paper: #efebe2;
+    --field: #f7f4ee;
+    --ink: #1f1d1a;
+    --muted: #6b665e;
+    --rule: #cdc6b8;
+    --red: #b31b1b;
+    --over: #8a5a00;
+    --close: #2f6b3f;
+    color-scheme: light;
+}
+
+* {
+    box-sizing: border-box;
+}
+
 body {
-    font-family: system-ui, sans-serif;
-    max-width: 32rem;
-    margin: 2rem auto;
-    padding: 0 1rem;
-    color: #1a1a1a;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    line-height: 1.5;
+}
+
+/* Fills the screen height; on very short screens the page scrolls instead of squashing */
+main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    width: 100%;
+    max-width: 34rem;
+    margin: 0 auto;
+    padding: clamp(1rem, 4vh, 2.5rem) 1.25rem 0;
+}
+
+h1 {
+    margin: 0 0 0.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 3px solid var(--red);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.15;
 }
 
 .subtitle {
-    color: #555;
-    margin-top: -0.5rem;
-}
-
-form {
-    display: flex;
-    gap: 0.75rem;
-    align-items: flex-end;
-    margin: 1.5rem 0;
+    margin: 0 0 clamp(0.75rem, 3vh, 1.5rem);
+    color: var(--muted);
 }
 
 label {
     display: block;
+    margin-bottom: 0.3rem;
+    color: var(--muted);
     font-size: 0.85rem;
-    margin-bottom: 0.25rem;
+}
+
+.date-picker {
+    margin-bottom: clamp(0.75rem, 3vh, 1.5rem);
+}
+
+.date-row {
+    display: flex;
+    gap: 0.4rem;
+}
+
+input[type="date"] {
+    flex: 1;
+    min-width: 0;
+    padding: 0.5rem 0.6rem;
+    background: var(--field);
+    color: var(--ink);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    font: inherit;
 }
 
 button {
-    padding: 0.5rem 1rem;
+    padding: 0.5rem 0.8rem;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    background: var(--field);
+    color: var(--ink);
+    font: inherit;
     cursor: pointer;
 }
 
+button:hover:not(:disabled) {
+    border-color: var(--ink);
+}
+
+button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+button:focus-visible,
+input:focus-visible {
+    outline: 2px solid var(--red);
+    outline-offset: 2px;
+}
+
 .error {
-    color: #b00020;
+    margin: 0 0 1rem;
+    padding: 0.6rem 0.8rem;
+    border-left: 3px solid var(--red);
+    background: var(--field);
+    color: var(--red);
 }
 
-.predicted-hires {
-    font-size: 1.5rem;
-    font-weight: 600;
+/* The result takes all remaining height, spreading its three groups evenly */
+#result {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
 }
 
-.actual-hires {
-    color: #555;
-    margin-top: -0.5rem;
+.result-date {
+    margin: 0;
+    color: var(--muted);
 }
 
-dl {
-    display: grid;
-    grid-template-columns: max-content 1fr;
+.predicted {
+    margin: auto 0 0;
+}
+
+.big {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(2.75rem, 12vh, 5rem);
+    font-weight: 700;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+}
+
+.unit {
+    margin-left: 0.4rem;
+    color: var(--muted);
+}
+
+.comparison {
+    display: flex;
+    flex-wrap: wrap;
     gap: 0.25rem 1rem;
+    margin: 0.25rem 0 0;
+    color: var(--muted);
 }
 
-dt {
-    color: #555;
+.comparison strong {
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+}
+
+.delta.close {
+    color: var(--close);
+}
+
+.delta.far {
+    color: var(--over);
+}
+
+.facts {
+    margin: auto 0 0;
+    padding: 0;
+    border-top: 1px solid var(--rule);
+    list-style: none;
+}
+
+.facts li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.55rem 0;
+    border-bottom: 1px solid var(--rule);
+}
+
+.facts .label {
+    color: var(--muted);
 }
 
 .build-info {
-    max-width: 32rem;
-    margin: 3rem auto 1rem;
-    padding: 0.5rem 1rem;
-    background: #eef6ee;
-    border: 1px solid #b7d8b7;
-    border-radius: 0.25rem;
+    width: 100%;
+    max-width: 34rem;
+    margin: 0 auto;
+    padding: 0.75rem 1.25rem;
+    color: var(--muted);
     font-family: ui-monospace, monospace;
-    font-size: 0.85rem;
+    font-size: 0.8rem;
+}
+
+[hidden] {
+    display: none !important;
 }

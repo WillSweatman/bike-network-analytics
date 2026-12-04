@@ -1,11 +1,13 @@
 # Deploying through GitHub Actions
 
-Publishing a GitHub release with a version tag (`v0.3.1` and so on) builds the
-image, pushes it to ECR and redeploys the ECS service. The workflow signs in to
-AWS as a dedicated IAM user, `personal-github-deploy`, whose access keys are
-stored as GitHub Actions secrets.
+A release builds the image, pushes it to ECR and redeploys the ECS service.
+Releases are made by release-please from the Conventional Commits on `main` (see
+"Releasing" below). The deploy signs in to AWS as a dedicated IAM user,
+`personal-github-deploy`, whose access keys are stored as GitHub Actions
+secrets.
 
-The workflow lives in `.github/workflows/deploy.yml`.
+The workflows live in `.github/workflows/`: `release-please.yml` makes the
+releases and `deploy.yml` deploys them.
 
 ## Why access keys and not OIDC
 
@@ -62,17 +64,41 @@ repository **secrets** (not variables):
 - `AWS_ACCESS_KEY_ID`
 - `AWS_SECRET_ACCESS_KEY`
 
-## Deploying
+## Releasing
 
-Before releasing, set `version` in `pyproject.toml` to the number you are about
-to tag (without the `v`), run `uv lock` so `uv.lock` agrees, and merge that
-change. The workflow stops before building if the release tag is not `v`
-followed by the `pyproject.toml` version, so a forgotten bump fails fast.
+The version is worked out from the commit types on `main` since the last
+release, never typed by hand:
 
-Then create a release in GitHub with a new version tag such as `v0.3.2` and
-publish it. Each deployment needs a tag that has not been used before. The page
-footer shows the tag and the commit it was built from, and the image in ECR is
-tagged with the commit SHA, so every deployment is traceable.
+- `feat:` raises the minor number (0.3.1 to 0.4.0)
+- `fix:` and `perf:` raise the patch number (0.3.1 to 0.3.2)
+- a breaking change (`feat!:` or a `BREAKING CHANGE:` footer) also raises the
+  minor number, because the version is held below 1.0 until the first public
+  release
+- `docs:`, `ci:`, `build:`, `chore:` and the like do not cause a release
+
+release-please keeps one open pull request, titled `chore: release <version>`,
+and updates it every time something is merged to `main`. It recalculates the
+version from all the commits so far (the highest change wins, so a `fix:` and a
+`feat:` together give one minor bump), then rewrites `pyproject.toml`,
+`uv.lock` and `CHANGELOG.md` in that pull request.
+
+To release, merge that pull request. That tags the commit, creates the GitHub
+release and starts the deploy. The page footer shows the tag and the commit it
+was built from, and the image in ECR is tagged with the commit SHA, so every
+deployment is traceable.
+
+The commit history must use Conventional Commits, as in `AGENTS.md`. If pull
+requests are squash-merged, the pull request title is the commit, so it must
+follow the same format. To force a particular number, add a `Release-As: 0.5.0`
+footer to a commit.
+
+One-off setting: in the repository, go to Settings, Actions, General and tick
+"Allow GitHub Actions to create and approve pull requests". Without it
+release-please cannot open the release pull request.
+
+The deploy workflow also checks that the release tag is `v` followed by the
+`pyproject.toml` version, and stops before any AWS calls if not. That is a
+backstop for a release made by hand, which still deploys when published.
 
 ## Finding the service address
 

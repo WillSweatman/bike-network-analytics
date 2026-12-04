@@ -1,0 +1,78 @@
+name: Deploy to AWS
+
+on:
+  release:
+    types: [published]
+
+# Serialise deployments so two releases cannot race on the same service
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  AWS_REGION: eu-north-1
+  ECR_REPOSITORY: bike-network-analytics
+  ECS_CLUSTER: bike-network-cluster
+  ECS_SERVICE: bike-network-task-service-a45g4j1p
+  ECS_TASK_FAMILY: bike-network-task
+
+jobs:
+  deploy:
+    # Any version tag (v0.3.1 and so on) deploys; other releases are ignored
+    if: startsWith(github.event.release.tag_name, 'v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      # Long-lived keys for the dedicated personal-github-deploy user; OIDC is not
+      # available on the AWS Free plan
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Show which identity is deploying
+        run: aws sts get-caller-identity --query Arn --output text
+
+      - name: Log in to ECR
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build and push image
+        id: image
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          IMAGE="$REGISTRY/$ECR_REPOSITORY:${GITHUB_SHA}"
+          docker build --platform linux/amd64 --provenance=false \
+            --build-arg APP_VERSION="$RELEASE_TAG" \
+            --build-arg GIT_SHA="$GITHUB_SHA" \
+            -t "$IMAGE" -t "$REGISTRY/$ECR_REPOSITORY:$RELEASE_TAG" .
+          docker push "$IMAGE"
+          docker push "$REGISTRY/$ECR_REPOSITORY:$RELEASE_TAG"
+          echo "uri=$IMAGE" >> "$GITHUB_OUTPUT"
+
+      - name: Render task definition with the new image
+        env:
+          IMAGE_URI: ${{ steps.image.outputs.uri }}
+        run: |
+          aws ecs describe-task-definition \
+            --task-definition "$ECS_TASK_FAMILY" \
+            --query taskDefinition \
+            | jq --arg image "$IMAGE_URI" '.containerDefinitions[0].image = $image' \
+            > task-definition.json
+
+      - name: Deploy to ECS
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          task-definition: task-definition.json
+          cluster: ${{ env.ECS_CLUSTER }}
+          service: ${{ env.ECS_SERVICE }}
+          wait-for-service-stability: true

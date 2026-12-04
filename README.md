@@ -27,10 +27,11 @@ roadmap (live weather forecasting, model comparison, etc.).
 `v0.1`/`v0.2`/`v0.3` are internal, local-only iterations - each one an
 isolated experiment or build compared against the last, not something
 handed to anyone outside this repo. **`v1.0` is reserved for the first
-hosted version anyone can use without cloning the repo** (Docker + real
-deployment, deliberately deferred until then per `AGENTS.md`). Branches
-are named descriptively, not by version - the version is applied as a
-tag once a branch is merged to `main`.
+hosted version anyone can use without cloning the repo**. A private
+deployment, reachable only from the owner's IP address, is used to test
+the Docker and AWS pipeline before then - see "Docker and deployment"
+below. Branches are named descriptively, not by version - the version is
+applied as a tag once a branch is merged to `main`.
 
 ## Repository structure
 
@@ -52,6 +53,9 @@ models/         serialised model artefacts (v0.1_xgb.json, v0.2_xgb.json)
 tests/          pytest suite
 docs/
   NOTES.md      dated log of observations worth remembering
+  aws_lambda_deployment.md      manual AWS setup
+  github_actions_deployment.md  automated deploys and rollback
+Dockerfile      container image for the app
 ```
 
 ## Setup
@@ -75,6 +79,18 @@ automatically, so no manual data-prep step is needed on a fresh clone.
 If you're using VS Code, the same command is available as the **FastAPI**
 task (Terminal → Run Task → FastAPI) - it runs in a dedicated Git Bash
 terminal.
+
+## Docker and deployment
+
+The `Dockerfile` packages the same app for AWS. Publishing a GitHub release
+with a version tag (for example `v0.3.1`) builds the image, pushes it to ECR
+and redeploys the ECS service. The page footer shows the release and commit
+it was built from. Access is restricted to one IP address by a security
+group, so the deployment is not public.
+
+- `docs/aws_lambda_deployment.md` - manual AWS setup and the account guard
+- `docs/github_actions_deployment.md` - automated deploys, the one-off IAM
+  setup and how to roll back
 
 ## Running the tests
 

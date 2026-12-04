@@ -17,8 +17,14 @@ COPY models/ models/
 
 RUN uv sync --no-dev
 
+# Set by the deploy workflow so the running page shows which release and commit it is
+ARG APP_VERSION=dev
+ARG GIT_SHA=unknown
+
 # Lambda only allows writes under /tmp; the processed CSV is rebuilt there at startup
-ENV PROCESSED_DIR=/tmp/processed \
+ENV APP_VERSION=${APP_VERSION} \
+    GIT_SHA=${GIT_SHA} \
+    PROCESSED_DIR=/tmp/processed \
     PATH="/app/.venv/bin:$PATH" \
     PORT=8000
 

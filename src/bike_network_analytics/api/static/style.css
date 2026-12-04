@@ -52,3 +52,14 @@ dl {
 dt {
     color: #555;
 }
+
+.build-info {
+    max-width: 32rem;
+    margin: 3rem auto 1rem;
+    padding: 0.5rem 1rem;
+    background: #eef6ee;
+    border: 1px solid #b7d8b7;
+    border-radius: 0.25rem;
+    font-family: ui-monospace, monospace;
+    font-size: 0.85rem;
+}
